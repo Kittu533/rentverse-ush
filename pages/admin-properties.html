@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Moderation - Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/custom.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+              800: '#1e40af', 900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 min-h-screen pb-24">
+  <!-- Header -->
+  <header class="bg-white px-4 py-4 sticky top-0 z-40 shadow-sm">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 btn-press">
+          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-xl font-bold text-gray-800">Property Moderation</h1>
+          <p class="text-gray-500 text-sm" id="subtitle">Review and approve listings</p>
+        </div>
+      </div>
+      <button id="bulkApproveBtn" class="hidden px-3 py-2 bg-green-500 text-white rounded-lg text-sm font-medium btn-press">
+        Approve All
+      </button>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="bg-white border-b border-gray-200 px-4 sticky top-[72px] z-30">
+    <div class="flex">
+      <button class="tab-btn flex-1 py-3 text-center font-medium text-primary-500 border-b-2 border-primary-500 relative" data-status="PENDING_REVIEW">
+        Pending
+        <span id="pendingCount" class="ml-1 px-1.5 py-0.5 bg-yellow-100 text-yellow-700 text-xs rounded-full">0</span>
+      </button>
+      <button class="tab-btn flex-1 py-3 text-center font-medium text-gray-400" data-status="APPROVED">
+        Approved
+      </button>
+      <button class="tab-btn flex-1 py-3 text-center font-medium text-gray-400" data-status="REJECTED">
+        Rejected
+      </button>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="px-4 py-3 bg-white border-b">
+    <div class="relative">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Search properties..." class="w-full pl-10 pr-4 py-2.5 bg-gray-100 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-primary-500">
+    </div>
+  </div>
+
+  <main class="px-4 py-4">
+    <div id="propertiesList" class="space-y-3"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16">
+      <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-800 mb-1">All caught up!</h3>
+      <p class="text-gray-500 text-sm">No properties to review</p>
+    </div>
+
+    <!-- Loading -->
+    <div id="loadingState" class="space-y-3">
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <div class="flex gap-3">
+          <div class="w-20 h-20 admin-skeleton"></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-4 admin-skeleton w-3/4"></div>
+            <div class="h-3 admin-skeleton w-1/2"></div>
+            <div class="h-4 admin-skeleton w-1/3"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <div class="flex gap-3">
+          <div class="w-20 h-20 admin-skeleton"></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-4 admin-skeleton w-3/4"></div>
+            <div class="h-3 admin-skeleton w-1/2"></div>
+            <div class="h-4 admin-skeleton w-1/3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 bg-black/50 flex items-end justify-center z-50 hidden">
+    <div class="bg-white rounded-t-3xl w-full max-w-lg max-h-[90vh] overflow-hidden slide-up">
+      <div class="sticky top-0 bg-white px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="font-bold text-gray-800">Property Details</h3>
+        <button id="closeModal" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100">
+          <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="modalContent" class="p-4 overflow-y-auto max-h-[calc(90vh-60px)]"></div>
+    </div>
+  </div>
+
+  <!-- Reject Modal -->
+  <div id="rejectModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl p-6 mx-4 max-w-sm w-full slide-up">
+      <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-gray-800 text-center mb-2">Reject Property</h3>
+      <p class="text-gray-500 text-sm text-center mb-4">Please provide a reason for rejection</p>
+      <textarea id="rejectReason" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-xl resize-none mb-4" placeholder="e.g., Incomplete information, inappropriate content..."></textarea>
+      <div class="flex gap-3">
+        <button id="cancelReject" class="flex-1 py-3 border border-gray-300 text-gray-600 rounded-xl font-medium btn-press">Cancel</button>
+        <button id="confirmReject" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-medium btn-press">Reject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-2 py-2 z-50 safe-area-bottom">
+    <div class="flex items-center justify-around max-w-lg mx-auto">
+      <a href="admin.html" class="admin-nav-item">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="admin-properties.html" class="admin-nav-item active">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        <span>Properties</span>
+      </a>
+      <a href="admin-users.html" class="admin-nav-item">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <span>Users</span>
+      </a>
+      <a href="home.html" class="admin-nav-item">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span>App</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../data/mock-data.js"></script>
+  <script src="../js/property-service.js"></script>
+  <script src="../js/admin-service.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>
+
+  <script>
+    let currentFilter = 'PENDING_REVIEW';
+    let allProperties = [];
+    let selectedPropertyId = null;
+    let searchQuery = '';
+
+    // Check URL params for filter
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('filter') === 'pending') {
+      currentFilter = 'PENDING_REVIEW';
+    }
+
+    initMockData();
+    loadProperties();
+
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.toLowerCase();
+      displayProperties();
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('text-primary-500', 'border-b-2', 'border-primary-500');
+          b.classList.add('text-gray-400');
+        });
+        btn.classList.remove('text-gray-400');
+        btn.classList.add('text-primary-500', 'border-b-2', 'border-primary-500');
+        currentFilter = btn.dataset.status;
+        displayProperties();
+      });
+    });
+
+    async function loadProperties() {
+      const properties = Storage.get(STORAGE_KEYS.PROPERTIES) || [];
+      allProperties = properties;
+      document.getElementById('loadingState').classList.add('hidden');
+      
+      // Update pending count
+      const pendingCount = properties.filter(p => p.listingStatus === 'PENDING_REVIEW').length;
+      document.getElementById('pendingCount').textContent = pendingCount;
+      
+      // Show bulk approve button if there are pending items
+      if (pendingCount > 1) {
+        document.getElementById('bulkApproveBtn').classList.remove('hidden');
+      }
+      
+      displayProperties();
+    }
+
+    function displayProperties() {
+      const list = document.getElementById('propertiesList');
+      const emptyState = document.getElementById('emptyState');
+
+      let filtered = allProperties.filter(p => {
+        if (currentFilter === 'PENDING_REVIEW') {
+          return p.listingStatus === 'PENDING_REVIEW';
+        } else if (currentFilter === 'APPROVED') {
+          return p.listingStatus === 'APPROVED' || !p.listingStatus;
+        } else {
+          return p.listingStatus === currentFilter;
+        }
+      });
+
+      // Apply search
+      if (searchQuery) {
+        filtered = filtered.filter(p => 
+          p.title?.toLowerCase().includes(searchQuery) ||
+          p.location?.toLowerCase().includes(searchQuery) ||
+          p.ownerName?.toLowerCase().includes(searchQuery)
+        );
+      }
+
+      // Update subtitle
+      document.getElementById('subtitle').textContent = `${filtered.length} properties`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      list.innerHTML = filtered.map(property => createPropertyCard(property)).join('');
+
+      // Add click handlers
+      document.querySelectorAll('.property-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (!e.target.closest('.action-btn')) {
+            showPropertyDetail(card.dataset.id);
+          }
+        });
+      });
+
+      document.querySelectorAll('.approve-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          approveProperty(btn.dataset.id);
+        });
+      });
+
+      document.querySelectorAll('.reject-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedPropertyId = btn.dataset.id;
+          document.getElementById('rejectModal').classList.remove('hidden');
+        });
+      });
+    }
+
+    function createPropertyCard(property) {
+      const statusConfig = {
+        PENDING_REVIEW: { bg: 'bg-yellow-100', text: 'text-yellow-700', label: 'Pending' },
+        APPROVED: { bg: 'bg-green-100', text: 'text-green-700', label: 'Approved' },
+        REJECTED: { bg: 'bg-red-100', text: 'text-red-700', label: 'Rejected' }
+      };
+
+      const status = property.listingStatus || 'APPROVED';
+      const config = statusConfig[status] || statusConfig.APPROVED;
+
+      return `
+        <div class="property-card bg-white rounded-2xl shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow" data-id="${property.id}">
+          <div class="flex gap-3 p-4">
+            <div class="relative">
+              <img src="${property.images?.[0] || 'https://via.placeholder.com/80'}" alt="" class="w-20 h-20 rounded-xl object-cover flex-shrink-0">
+              <span class="absolute -top-1 -right-1 px-2 py-0.5 ${config.bg} ${config.text} text-xs rounded-full font-medium">${config.label}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="font-semibold text-gray-800 line-clamp-1">${property.title}</h3>
+              <p class="text-gray-500 text-sm mt-0.5 flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                </svg>
+                ${property.location}
+              </p>
+              <p class="text-primary-500 font-bold mt-1">${formatPrice(property.price)}</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs text-gray-400">by ${property.ownerName || 'Unknown'}</span>
+                <span class="text-xs text-gray-300">•</span>
+                <span class="text-xs text-gray-400">${formatTimeAgo(property.createdAt)}</span>
+              </div>
+            </div>
+          </div>
+          ${status === 'PENDING_REVIEW' ? `
+            <div class="flex border-t border-gray-100">
+              <button class="action-btn approve-btn flex-1 py-3 text-green-600 font-medium text-sm flex items-center justify-center gap-2 hover:bg-green-50 transition-colors" data-id="${property.id}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                Approve
+              </button>
+              <div class="w-px bg-gray-100"></div>
+              <button class="action-btn reject-btn flex-1 py-3 text-red-600 font-medium text-sm flex items-center justify-center gap-2 hover:bg-red-50 transition-colors" data-id="${property.id}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+                Reject
+              </button>
+            </div>
+          ` : ''}
+          ${status === 'REJECTED' && property.rejectionReason ? `
+            <div class="px-4 pb-4">
+              <div class="bg-red-50 rounded-lg p-3">
+                <p class="text-xs text-red-600"><span class="font-medium">Reason:</span> ${property.rejectionReason}</p>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function formatTimeAgo(dateStr) {
+      if (!dateStr) return '';
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diff = Math.floor((now - date) / 1000);
+      
+      if (diff < 60) return 'Just now';
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+      return date.toLocaleDateString('id-ID');
+    }
+
+    async function approveProperty(propertyId) {
+      try {
+        await PropertyService.approveProperty(propertyId, 'admin');
+        showToast('Property approved!', 'success');
+        loadProperties();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    // Bulk approve
+    document.getElementById('bulkApproveBtn').addEventListener('click', async () => {
+      const pending = allProperties.filter(p => p.listingStatus === 'PENDING_REVIEW');
+      if (pending.length === 0) return;
+
+      if (!confirm(`Approve all ${pending.length} pending properties?`)) return;
+
+      for (const p of pending) {
+        await PropertyService.approveProperty(p.id, 'admin');
+      }
+      showToast(`${pending.length} properties approved!`, 'success');
+      loadProperties();
+    });
+
+    // Reject modal
+    document.getElementById('cancelReject').addEventListener('click', () => {
+      document.getElementById('rejectModal').classList.add('hidden');
+      document.getElementById('rejectReason').value = '';
+      selectedPropertyId = null;
+    });
+
+    document.getElementById('confirmReject').addEventListener('click', async () => {
+      const reason = document.getElementById('rejectReason').value.trim();
+      if (!reason) {
+        showToast('Please provide a reason', 'error');
+        return;
+      }
+
+      try {
+        await PropertyService.rejectProperty(selectedPropertyId, 'admin', reason);
+        showToast('Property rejected', 'info');
+        document.getElementById('rejectModal').classList.add('hidden');
+        document.getElementById('rejectReason').value = '';
+        selectedPropertyId = null;
+        loadProperties();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    });
+
+    function showPropertyDetail(propertyId) {
+      const property = allProperties.find(p => p.id === propertyId);
+      if (!property) return;
+
+      const typeLabels = { house: 'Rumah', villa: 'Villa', apartment: 'Apartemen', land: 'Tanah', commercial: 'Komersial' };
+      const status = property.listingStatus || 'APPROVED';
+
+      document.getElementById('modalContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="relative rounded-2xl overflow-hidden">
+            <img src="${property.images?.[0] || 'https://via.placeholder.com/400'}" alt="" class="w-full h-48 object-cover">
+            <span class="absolute top-3 left-3 px-3 py-1 bg-white/90 backdrop-blur rounded-full text-xs font-medium">${typeLabels[property.type] || property.type}</span>
+          </div>
+
+          <div>
+            <h2 class="text-xl font-bold text-gray-800">${property.title}</h2>
+            <p class="text-gray-500 text-sm flex items-center gap-1 mt-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              </svg>
+              ${property.location}
+            </p>
+            <p class="text-primary-500 font-bold text-2xl mt-2">${formatPrice(property.price)}</p>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            <div class="bg-gray-50 rounded-xl p-3 text-center">
+              <p class="font-bold text-gray-800">${property.bedrooms || '-'}</p>
+              <p class="text-xs text-gray-500">Kamar</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 text-center">
+              <p class="font-bold text-gray-800">${property.bathrooms || '-'}</p>
+              <p class="text-xs text-gray-500">K. Mandi</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 text-center">
+              <p class="font-bold text-gray-800">${property.landArea || '-'}</p>
+              <p class="text-xs text-gray-500">m² Tanah</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 text-center">
+              <p class="font-bold text-gray-800">${property.buildingArea || '-'}</p>
+              <p class="text-xs text-gray-500">m² Bangunan</p>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-semibold text-gray-800 mb-2">Description</h3>
+            <p class="text-gray-600 text-sm leading-relaxed">${property.description}</p>
+          </div>
+
+          ${property.facilities?.length ? `
+            <div>
+              <h3 class="font-semibold text-gray-800 mb-2">Facilities</h3>
+              <div class="flex flex-wrap gap-2">
+                ${property.facilities.map(f => `<span class="px-3 py-1 bg-gray-100 rounded-full text-xs font-medium text-gray-700">${f}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="bg-gray-50 rounded-xl p-4">
+            <h3 class="font-semibold text-gray-800 mb-2">Owner Information</h3>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
+                <span class="text-primary-600 font-semibold">${property.ownerName?.charAt(0) || '?'}</span>
+              </div>
+              <div>
+                <p class="font-medium text-gray-800">${property.ownerName}</p>
+                <p class="text-sm text-gray-500">${property.ownerPhone || '-'}</p>
+              </div>
+            </div>
+          </div>
+
+          ${status === 'PENDING_REVIEW' ? `
+            <div class="flex gap-3 pt-2">
+              <button onclick="approveFromModal('${property.id}')" class="flex-1 py-3 bg-green-500 text-white rounded-xl font-medium btn-press flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                Approve
+              </button>
+              <button onclick="rejectFromModal('${property.id}')" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-medium btn-press flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+                Reject
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function approveFromModal(propertyId) {
+      document.getElementById('detailModal').classList.add('hidden');
+      approveProperty(propertyId);
+    }
+
+    function rejectFromModal(propertyId) {
+      document.getElementById('detailModal').classList.add('hidden');
+      selectedPropertyId = propertyId;
+      document.getElementById('rejectModal').classList.remove('hidden');
+    }
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.add('hidden');
+    });
+  </script>
+</body>
+</html>

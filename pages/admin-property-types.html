@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Types - Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/custom.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+              800: '#1e40af', 900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 min-h-screen pb-24">
+  <!-- Header -->
+  <header class="bg-white px-4 py-4 sticky top-0 z-40 shadow-sm">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 btn-press">
+          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-xl font-bold text-gray-800">Property Types</h1>
+          <p class="text-gray-500 text-sm">Manage property categories</p>
+        </div>
+      </div>
+      <button id="addTypeBtn" class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center text-white btn-press">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="px-4 py-4">
+    <div id="typesList" class="space-y-3"></div>
+    
+    <div id="loadingState" class="text-center py-8">
+      <div class="animate-spin w-8 h-8 border-3 border-primary-500 border-t-transparent rounded-full mx-auto"></div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Modal -->
+  <div id="typeModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl p-6 mx-4 max-w-sm w-full slide-up">
+      <h3 id="modalTitle" class="text-lg font-bold text-gray-800 mb-4">Add Property Type</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">ID (lowercase, no spaces)</label>
+          <input type="text" id="typeId" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="e.g., townhouse">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+          <input type="text" id="typeName" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="e.g., Townhouse">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Icon (emoji)</label>
+          <input type="text" id="typeIcon" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="e.g., 🏘️">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <input type="text" id="typeDesc" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="e.g., Multi-story townhouse">
+        </div>
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button id="cancelType" class="flex-1 py-3 border border-gray-300 text-gray-600 rounded-xl font-medium btn-press">Cancel</button>
+        <button id="saveType" class="flex-1 py-3 bg-primary-500 text-white rounded-xl font-medium btn-press">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation -->
+  <div id="deleteModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl p-6 mx-4 max-w-sm w-full slide-up">
+      <h3 class="text-lg font-bold text-gray-800 text-center mb-2">Delete Property Type</h3>
+      <p class="text-gray-500 text-center mb-6">Are you sure you want to delete this property type?</p>
+      <div class="flex gap-3">
+        <button id="cancelDelete" class="flex-1 py-3 border border-gray-300 text-gray-600 rounded-xl font-medium btn-press">Cancel</button>
+        <button id="confirmDelete" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-medium btn-press">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/admin-service.js"></script>
+  <script src="../js/app.js"></script>
+
+  <!-- Admin Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-2 py-2 z-50 safe-area-bottom">
+    <div class="flex items-center justify-around max-w-lg mx-auto">
+      <a href="admin.html" class="admin-nav-item">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="admin-properties.html" class="admin-nav-item">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        <span>Properties</span>
+      </a>
+      <a href="admin-users.html" class="admin-nav-item">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <span>Users</span>
+      </a>
+      <a href="home.html" class="admin-nav-item">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span>App</span>
+      </a>
+    </div>
+  </nav>
+  <script>
+    let allTypes = [];
+    let editingTypeId = null;
+    let deletingTypeId = null;
+
+    loadTypes();
+
+    async function loadTypes() {
+      allTypes = await AdminService.propertyTypes.getAll();
+      document.getElementById('loadingState').classList.add('hidden');
+      displayTypes();
+    }
+
+    function displayTypes() {
+      const list = document.getElementById('typesList');
+      
+      // SVG icons mapping for property types
+      const iconMap = {
+        house: '<svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>',
+        villa: '<svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>',
+        apartment: '<svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>',
+        land: '<svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>',
+        commercial: '<svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>',
+        default: '<svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>'
+      };
+
+      const bgColors = {
+        house: 'bg-blue-100',
+        villa: 'bg-green-100',
+        apartment: 'bg-purple-100',
+        land: 'bg-yellow-100',
+        commercial: 'bg-orange-100',
+        default: 'bg-gray-100'
+      };
+
+      list.innerHTML = allTypes.map(type => {
+        const icon = iconMap[type.id] || iconMap.default;
+        const bgColor = bgColors[type.id] || bgColors.default;
+        return `
+        <div class="bg-white rounded-xl p-4 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 ${bgColor} rounded-xl flex items-center justify-center">
+              ${icon}
+            </div>
+            <div class="flex-1">
+              <h3 class="font-semibold text-gray-800">${type.name}</h3>
+              <p class="text-gray-500 text-sm">${type.description || type.id}</p>
+            </div>
+            <div class="flex gap-1">
+              <button class="edit-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100" data-id="${type.id}">
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                </svg>
+              </button>
+              <button class="delete-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-red-50" data-id="${type.id}">
+                <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `}).join('');
+
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(btn.dataset.id));
+      });
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          deletingTypeId = btn.dataset.id;
+          document.getElementById('deleteModal').classList.remove('hidden');
+        });
+      });
+    }
+
+    document.getElementById('addTypeBtn').addEventListener('click', () => {
+      editingTypeId = null;
+      document.getElementById('modalTitle').textContent = 'Add Property Type';
+      document.getElementById('typeId').value = '';
+      document.getElementById('typeId').disabled = false;
+      document.getElementById('typeName').value = '';
+      document.getElementById('typeIcon').value = '';
+      document.getElementById('typeDesc').value = '';
+      document.getElementById('typeModal').classList.remove('hidden');
+    });
+
+    function openEditModal(typeId) {
+      const type = allTypes.find(t => t.id === typeId);
+      if (!type) return;
+
+      editingTypeId = typeId;
+      document.getElementById('modalTitle').textContent = 'Edit Property Type';
+      document.getElementById('typeId').value = type.id;
+      document.getElementById('typeId').disabled = true;
+      document.getElementById('typeName').value = type.name;
+      document.getElementById('typeIcon').value = type.icon;
+      document.getElementById('typeDesc').value = type.description || '';
+      document.getElementById('typeModal').classList.remove('hidden');
+    }
+
+    document.getElementById('cancelType').addEventListener('click', () => {
+      document.getElementById('typeModal').classList.add('hidden');
+    });
+
+    document.getElementById('saveType').addEventListener('click', async () => {
+      const id = document.getElementById('typeId').value.trim().toLowerCase().replace(/\s+/g, '_');
+      const name = document.getElementById('typeName').value.trim();
+      const icon = document.getElementById('typeIcon').value.trim() || '🏠';
+      const description = document.getElementById('typeDesc').value.trim();
+
+      if (!id || !name) {
+        showToast('ID and name are required', 'error');
+        return;
+      }
+
+      try {
+        if (editingTypeId) {
+          await AdminService.propertyTypes.update(editingTypeId, { name, icon, description });
+          showToast('Property type updated', 'success');
+        } else {
+          await AdminService.propertyTypes.create({ id, name, icon, description });
+          showToast('Property type created', 'success');
+        }
+        document.getElementById('typeModal').classList.add('hidden');
+        loadTypes();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    });
+
+    document.getElementById('cancelDelete').addEventListener('click', () => {
+      document.getElementById('deleteModal').classList.add('hidden');
+      deletingTypeId = null;
+    });
+
+    document.getElementById('confirmDelete').addEventListener('click', async () => {
+      try {
+        await AdminService.propertyTypes.delete(deletingTypeId);
+        showToast('Property type deleted', 'success');
+        document.getElementById('deleteModal').classList.add('hidden');
+        deletingTypeId = null;
+        loadTypes();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

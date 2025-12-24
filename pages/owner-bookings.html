@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Requests - Property Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/custom.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+              800: '#1e40af', 900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 min-h-screen pb-24">
+  <!-- Header -->
+  <header class="bg-white px-4 py-4 sticky top-0 z-40 shadow-sm">
+    <div class="flex items-center gap-3">
+      <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 btn-press">
+        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+      <div>
+        <h1 class="text-xl font-bold text-gray-800">Booking Requests</h1>
+        <p class="text-gray-500 text-sm">Manage incoming rental requests</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <div class="px-4 py-3">
+    <div class="grid grid-cols-4 gap-2">
+      <div class="bg-white rounded-xl p-3 text-center shadow-sm">
+        <p id="statPending" class="text-xl font-bold text-yellow-500">0</p>
+        <p class="text-xs text-gray-500">Pending</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 text-center shadow-sm">
+        <p id="statApproved" class="text-xl font-bold text-blue-500">0</p>
+        <p class="text-xs text-gray-500">Approved</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 text-center shadow-sm">
+        <p id="statActive" class="text-xl font-bold text-green-500">0</p>
+        <p class="text-xs text-gray-500">Active</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 text-center shadow-sm">
+        <p id="statRevenue" class="text-xl font-bold text-primary-500">0</p>
+        <p class="text-xs text-gray-500">Revenue</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="bg-white border-b border-gray-200 px-4">
+    <div class="flex overflow-x-auto hide-scrollbar">
+      <button class="tab-btn flex-shrink-0 px-4 py-3 text-center font-medium text-primary-500 border-b-2 border-primary-500" data-status="PENDING">
+        Pending
+      </button>
+      <button class="tab-btn flex-shrink-0 px-4 py-3 text-center font-medium text-gray-400" data-status="APPROVED">
+        Approved
+      </button>
+      <button class="tab-btn flex-shrink-0 px-4 py-3 text-center font-medium text-gray-400" data-status="ACTIVE">
+        Active
+      </button>
+      <button class="tab-btn flex-shrink-0 px-4 py-3 text-center font-medium text-gray-400" data-status="all">
+        All
+      </button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <main class="px-4 py-4">
+    <div id="bookingsList" class="space-y-3"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16">
+      <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-800 mb-1">No booking requests</h3>
+      <p class="text-gray-500 text-sm">You'll see booking requests here when tenants apply</p>
+    </div>
+
+    <!-- Loading -->
+    <div id="loadingState" class="text-center py-8">
+      <div class="animate-spin w-8 h-8 border-3 border-primary-500 border-t-transparent rounded-full mx-auto"></div>
+    </div>
+  </main>
+
+  <!-- Action Modal -->
+  <div id="actionModal" class="fixed inset-0 bg-black/50 flex items-end justify-center z-50 hidden">
+    <div class="bg-white rounded-t-2xl w-full max-w-lg slide-up">
+      <div class="px-4 py-3 border-b border-gray-200">
+        <h3 class="font-bold text-gray-800 text-center">Booking Action</h3>
+      </div>
+      <div id="actionModalContent" class="p-4"></div>
+    </div>
+  </div>
+
+  <!-- Reject Reason Modal -->
+  <div id="rejectModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl p-6 mx-4 max-w-sm w-full slide-up">
+      <h3 class="text-lg font-bold text-gray-800 mb-4">Reject Booking</h3>
+      <textarea id="rejectReason" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg resize-none mb-4" placeholder="Reason for rejection (optional)..."></textarea>
+      <div class="flex gap-3">
+        <button id="cancelReject" class="flex-1 py-3 border border-gray-300 text-gray-600 rounded-xl font-medium btn-press">Cancel</button>
+        <button id="confirmReject" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-medium btn-press">Reject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 px-2 py-2 safe-area-bottom z-40">
+    <div class="flex items-center justify-around">
+      <a href="home.html" class="bottom-nav-item" data-tab="home">
+        <span class="nav-indicator"></span>
+        <svg class="nav-icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span class="nav-label">Home</span>
+      </a>
+      <a href="search.html" class="bottom-nav-item" data-tab="search">
+        <span class="nav-indicator"></span>
+        <svg class="nav-icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <span class="nav-label">Search</span>
+      </a>
+      <a href="create.html" class="nav-add-btn" data-tab="add">
+        <div class="add-circle">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+        </div>
+        <span class="nav-label">Jual</span>
+      </a>
+      <a href="favorites.html" class="bottom-nav-item" data-tab="favorites">
+        <span class="nav-indicator"></span>
+        <svg class="nav-icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+        <span class="nav-label">Favorit</span>
+      </a>
+      <a href="profile.html" class="bottom-nav-item active" data-tab="profile">
+        <span class="nav-indicator"></span>
+        <svg class="nav-icon w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+        <span class="nav-label">Profil</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../data/mock-data.js"></script>
+  <script src="../js/booking-service.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    let currentFilter = 'PENDING';
+    let allBookings = [];
+    let selectedBookingId = null;
+    const currentUser = Storage.get(STORAGE_KEYS.CURRENT_USER);
+
+    initMockData();
+    loadBookings();
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('text-primary-500', 'border-b-2', 'border-primary-500');
+          b.classList.add('text-gray-400');
+        });
+        btn.classList.remove('text-gray-400');
+        btn.classList.add('text-primary-500', 'border-b-2', 'border-primary-500');
+        currentFilter = btn.dataset.status;
+        displayBookings();
+      });
+    });
+
+    async function loadBookings() {
+      try {
+        // Get all bookings where current user is the landlord
+        const allBookingsData = Storage.get('bookings') || [];
+        const userId = currentUser?.id;
+        
+        // Filter bookings where user is landlord OR show all for demo
+        allBookings = allBookingsData.filter(b => {
+          // If user is logged in, show their bookings as landlord
+          if (userId) {
+            return b.landlordId === userId;
+          }
+          // For demo, show all bookings
+          return true;
+        });
+        
+        // Calculate stats
+        const stats = {
+          pending: allBookings.filter(b => b.status === 'PENDING').length,
+          approved: allBookings.filter(b => b.status === 'APPROVED').length,
+          active: allBookings.filter(b => b.status === 'ACTIVE').length,
+          totalRevenue: allBookings
+            .filter(b => b.payment?.status === 'COMPLETED')
+            .reduce((sum, b) => sum + b.rentAmount, 0)
+        };
+        
+        document.getElementById('statPending').textContent = stats.pending;
+        document.getElementById('statApproved').textContent = stats.approved;
+        document.getElementById('statActive').textContent = stats.active;
+        document.getElementById('statRevenue').textContent = formatPriceShort(stats.totalRevenue);
+        
+        document.getElementById('loadingState').classList.add('hidden');
+        displayBookings();
+      } catch (error) {
+        document.getElementById('loadingState').classList.add('hidden');
+        showToast('Failed to load bookings', 'error');
+      }
+    }
+
+    function displayBookings() {
+      const list = document.getElementById('bookingsList');
+      const emptyState = document.getElementById('emptyState');
+
+      let filtered = allBookings;
+      if (currentFilter !== 'all') {
+        filtered = allBookings.filter(b => b.status === currentFilter);
+      }
+
+      if (filtered.length === 0) {
+        list.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      list.innerHTML = filtered.map(booking => createBookingCard(booking)).join('');
+
+      // Add click handlers
+      document.querySelectorAll('.booking-card').forEach(card => {
+        card.addEventListener('click', () => showActionModal(card.dataset.id));
+      });
+    }
+
+    function createBookingCard(booking) {
+      const statusColors = {
+        PENDING: 'bg-yellow-100 text-yellow-700 border-yellow-200',
+        APPROVED: 'bg-blue-100 text-blue-700',
+        REJECTED: 'bg-red-100 text-red-700',
+        ACTIVE: 'bg-green-100 text-green-700',
+        COMPLETED: 'bg-gray-100 text-gray-700'
+      };
+
+      return `
+        <div class="booking-card bg-white rounded-xl p-4 shadow-sm cursor-pointer ${booking.status === 'PENDING' ? 'border-2 border-yellow-200' : ''}" data-id="${booking.id}">
+          <div class="flex gap-3">
+            <img src="${booking.propertyImage}" alt="" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+            <div class="flex-1 min-w-0">
+              <h3 class="font-semibold text-gray-800 text-sm line-clamp-1">${booking.propertyTitle}</h3>
+              <p class="text-gray-500 text-xs mt-1">${formatDate(booking.startDate)} - ${formatDate(booking.endDate)}</p>
+              <p class="text-primary-500 font-bold text-sm mt-1">${formatPrice(booking.rentAmount)}</p>
+            </div>
+            <span class="px-2 py-1 h-fit rounded text-xs font-medium ${statusColors[booking.status]}">${booking.status}</span>
+          </div>
+          <div class="mt-3 pt-3 border-t border-gray-100">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                <span class="text-gray-600 text-sm font-medium">${booking.tenantName.charAt(0)}</span>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-800">${booking.tenantName}</p>
+                <p class="text-xs text-gray-500">${booking.tenantEmail}</p>
+              </div>
+            </div>
+          </div>
+          ${booking.status === 'PENDING' ? `
+            <div class="flex gap-2 mt-3">
+              <button class="approve-btn flex-1 py-2 bg-green-500 text-white rounded-lg text-sm font-medium btn-press" data-id="${booking.id}">Approve</button>
+              <button class="reject-btn flex-1 py-2 bg-red-500 text-white rounded-lg text-sm font-medium btn-press" data-id="${booking.id}">Reject</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // Direct approve/reject buttons
+    document.addEventListener('click', async (e) => {
+      if (e.target.classList.contains('approve-btn')) {
+        e.stopPropagation();
+        const bookingId = e.target.dataset.id;
+        await approveBooking(bookingId);
+      }
+      if (e.target.classList.contains('reject-btn')) {
+        e.stopPropagation();
+        selectedBookingId = e.target.dataset.id;
+        document.getElementById('rejectModal').classList.remove('hidden');
+      }
+    });
+
+    async function approveBooking(bookingId) {
+      try {
+        // Direct localStorage update for real workflow
+        const bookings = Storage.get('bookings') || [];
+        const index = bookings.findIndex(b => b.id === bookingId);
+        
+        if (index === -1) {
+          throw new Error('Booking not found');
+        }
+        
+        // Create invoice
+        const invoice = {
+          invoiceNumber: `INV/${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}/${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+          amount: bookings[index].rentAmount,
+          status: 'DUE',
+          dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          createdAt: new Date().toISOString()
+        };
+        
+        bookings[index].status = 'APPROVED';
+        bookings[index].invoice = invoice;
+        bookings[index].updatedAt = new Date().toISOString();
+        
+        Storage.set('bookings', bookings);
+        
+        showToast('Booking approved! Tenant can now make payment.', 'success');
+        loadBookings();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    // Reject modal
+    document.getElementById('cancelReject').addEventListener('click', () => {
+      document.getElementById('rejectModal').classList.add('hidden');
+      document.getElementById('rejectReason').value = '';
+      selectedBookingId = null;
+    });
+
+    document.getElementById('confirmReject').addEventListener('click', async () => {
+      const reason = document.getElementById('rejectReason').value.trim();
+      try {
+        // Direct localStorage update for real workflow
+        const bookings = Storage.get('bookings') || [];
+        const index = bookings.findIndex(b => b.id === selectedBookingId);
+        
+        if (index === -1) {
+          throw new Error('Booking not found');
+        }
+        
+        bookings[index].status = 'REJECTED';
+        bookings[index].rejectionReason = reason || 'No reason provided';
+        bookings[index].updatedAt = new Date().toISOString();
+        
+        Storage.set('bookings', bookings);
+        
+        showToast('Booking rejected', 'info');
+        document.getElementById('rejectModal').classList.add('hidden');
+        document.getElementById('rejectReason').value = '';
+        selectedBookingId = null;
+        loadBookings();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    });
+
+    function showActionModal(bookingId) {
+      const booking = allBookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      document.getElementById('actionModalContent').innerHTML = `
+        <div class="space-y-3">
+          <div class="bg-gray-50 rounded-xl p-3">
+            <div class="flex gap-3">
+              <img src="${booking.propertyImage}" alt="" class="w-16 h-16 rounded-lg object-cover">
+              <div>
+                <h4 class="font-semibold text-gray-800">${booking.propertyTitle}</h4>
+                <p class="text-gray-500 text-sm">${booking.propertyLocation}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-500">Tenant</span>
+              <span class="font-medium">${booking.tenantName}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-500">Email</span>
+              <span>${booking.tenantEmail}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-500">Phone</span>
+              <span>${booking.tenantPhone}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-500">Period</span>
+              <span>${formatDate(booking.startDate)} - ${formatDate(booking.endDate)}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-500">Rent Amount</span>
+              <span class="font-bold text-primary-500">${formatPrice(booking.rentAmount)}</span>
+            </div>
+            ${booking.notes ? `
+              <div class="pt-2 border-t">
+                <p class="text-gray-500 text-sm">Notes:</p>
+                <p class="text-gray-700 text-sm">${booking.notes}</p>
+              </div>
+            ` : ''}
+          </div>
+
+          <button onclick="document.getElementById('actionModal').classList.add('hidden')" class="w-full py-3 border border-gray-300 text-gray-600 rounded-xl font-medium btn-press">
+            Close
+          </button>
+        </div>
+      `;
+
+      document.getElementById('actionModal').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

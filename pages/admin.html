@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Property Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/custom.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+              800: '#1e40af', 900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 min-h-screen pb-24">
+  <!-- Header -->
+  <header class="bg-primary-600 text-white px-4 pt-4 pb-6 sticky top-0 z-40">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+          <span class="text-lg font-bold">A</span>
+        </div>
+        <div>
+          <p class="text-primary-200 text-xs">Welcome back,</p>
+          <h1 class="font-bold" id="adminName">Admin</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="refreshBtn" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 btn-press">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+        <button id="logoutBtn" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 btn-press">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Quick Stats Bar -->
+    <div class="flex gap-2 overflow-x-auto hide-scrollbar -mx-4 px-4">
+      <a href="admin-properties.html?filter=pending" class="flex-shrink-0 bg-white/10 backdrop-blur rounded-xl px-4 py-2 flex items-center gap-2">
+        <div class="w-8 h-8 bg-yellow-400 rounded-lg flex items-center justify-center">
+          <span id="pendingBadge" class="text-yellow-900 font-bold text-sm">0</span>
+        </div>
+        <div>
+          <p class="text-white/70 text-xs">Pending</p>
+          <p class="text-white font-medium text-sm">Review</p>
+        </div>
+      </a>
+      <a href="admin-users.html" class="flex-shrink-0 bg-white/10 backdrop-blur rounded-xl px-4 py-2 flex items-center gap-2">
+        <div class="w-8 h-8 bg-blue-400 rounded-lg flex items-center justify-center">
+          <span id="usersBadge" class="text-blue-900 font-bold text-sm">0</span>
+        </div>
+        <div>
+          <p class="text-white/70 text-xs">Total</p>
+          <p class="text-white font-medium text-sm">Users</p>
+        </div>
+      </a>
+      <div class="flex-shrink-0 bg-white/10 backdrop-blur rounded-xl px-4 py-2 flex items-center gap-2">
+        <div class="w-8 h-8 bg-green-400 rounded-lg flex items-center justify-center">
+          <span id="propertiesBadge" class="text-green-900 font-bold text-sm">0</span>
+        </div>
+        <div>
+          <p class="text-white/70 text-xs">Active</p>
+          <p class="text-white font-medium text-sm">Listings</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="px-4 py-4 space-y-4">
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+            <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <span class="text-xs text-green-500 font-medium bg-green-50 px-2 py-1 rounded-full">+12%</span>
+        </div>
+        <p id="statRevenue" class="text-2xl font-bold text-gray-800">Rp 0</p>
+        <p class="text-xs text-gray-500">Total Revenue</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
+            <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <span class="text-xs text-blue-500 font-medium bg-blue-50 px-2 py-1 rounded-full">Active</span>
+        </div>
+        <p id="statBookings" class="text-2xl font-bold text-gray-800">0</p>
+        <p class="text-xs text-gray-500">Total Bookings</p>
+      </div>
+    </div>
+
+    <!-- Pending Approvals - Priority Section -->
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-gray-100">
+        <div class="flex items-center gap-2">
+          <div class="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+          <h2 class="font-semibold text-gray-800">Pending Approvals</h2>
+        </div>
+        <a href="admin-properties.html?filter=pending" class="text-primary-500 text-sm font-medium">View All →</a>
+      </div>
+      <div id="pendingList" class="divide-y divide-gray-50">
+        <div class="p-4 text-center text-gray-400 text-sm">Loading...</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Grid -->
+    <div>
+      <h2 class="font-semibold text-gray-800 mb-3">Quick Actions</h2>
+      <div class="grid grid-cols-4 gap-3">
+        <a href="admin-properties.html" class="bg-white rounded-2xl p-3 shadow-sm flex flex-col items-center text-center hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center mb-2">
+            <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+          </div>
+          <span class="text-xs font-medium text-gray-700">Properties</span>
+        </a>
+        <a href="admin-users.html" class="bg-white rounded-2xl p-3 shadow-sm flex flex-col items-center text-center hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-2">
+            <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+          </div>
+          <span class="text-xs font-medium text-gray-700">Users</span>
+        </a>
+        <a href="admin-property-types.html" class="bg-white rounded-2xl p-3 shadow-sm flex flex-col items-center text-center hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center mb-2">
+            <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+          </div>
+          <span class="text-xs font-medium text-gray-700">Types</span>
+        </a>
+        <a href="admin-amenities.html" class="bg-white rounded-2xl p-3 shadow-sm flex flex-col items-center text-center hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-2">
+            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+            </svg>
+          </div>
+          <span class="text-xs font-medium text-gray-700">Amenities</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-gray-100">
+        <h2 class="font-semibold text-gray-800">System Settings</h2>
+      </div>
+      <div class="divide-y divide-gray-50">
+        <div class="flex items-center justify-between p-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="font-medium text-gray-800 text-sm">Auto-Approve Listings</p>
+              <p class="text-xs text-gray-500">Skip manual review process</p>
+            </div>
+          </div>
+          <button id="autoApproveToggle" class="relative w-12 h-7 rounded-full transition-colors bg-gray-200">
+            <span class="absolute left-1 top-1 w-5 h-5 bg-white rounded-full shadow transition-transform"></span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between p-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="font-medium text-gray-800 text-sm">AI Price Prediction</p>
+              <p class="text-xs text-gray-500">Enable smart pricing</p>
+            </div>
+          </div>
+          <button id="predictionToggle" class="relative w-12 h-7 rounded-full transition-colors bg-gray-200">
+            <span class="absolute left-1 top-1 w-5 h-5 bg-white rounded-full shadow transition-transform"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-gray-100">
+        <h2 class="font-semibold text-gray-800">Recent Activity</h2>
+      </div>
+      <div id="activityList" class="divide-y divide-gray-50 max-h-64 overflow-y-auto">
+        <div class="p-4 text-center text-gray-400 text-sm">Loading...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Admin Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-2 py-2 z-50 safe-area-bottom">
+    <div class="flex items-center justify-around max-w-lg mx-auto">
+      <a href="admin.html" class="admin-nav-item active">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="admin-properties.html" class="admin-nav-item">
+        <div class="relative">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+          </svg>
+          <span id="navPendingBadge" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center hidden">0</span>
+        </div>
+        <span>Properties</span>
+      </a>
+      <a href="admin-users.html" class="admin-nav-item">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <span>Users</span>
+      </a>
+      <a href="home.html" class="admin-nav-item">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span>App</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../data/mock-data.js"></script>
+  <script src="../js/property-service.js"></script>
+  <script src="../js/booking-service.js"></script>
+  <script src="../js/admin-service.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    initMockData();
+    AdminService.initAdminUser();
+    
+    // Set admin name
+    const currentUser = Storage.get(STORAGE_KEYS.CURRENT_USER);
+    if (currentUser) {
+      document.getElementById('adminName').textContent = currentUser.fullName || 'Admin';
+    }
+
+    loadDashboard();
+
+    async function loadDashboard() {
+      try {
+        const stats = await AdminService.getDashboardStats();
+        
+        // Update badges
+        document.getElementById('pendingBadge').textContent = stats.properties.pending;
+        document.getElementById('usersBadge').textContent = stats.users.total;
+        document.getElementById('propertiesBadge').textContent = stats.properties.approved;
+        
+        // Update stats
+        document.getElementById('statRevenue').textContent = formatPriceShort(stats.bookings.totalRevenue);
+        document.getElementById('statBookings').textContent = stats.bookings.total;
+
+        // Update nav badge
+        const navBadge = document.getElementById('navPendingBadge');
+        if (stats.properties.pending > 0) {
+          navBadge.textContent = stats.properties.pending;
+          navBadge.classList.remove('hidden');
+        }
+
+        // Load pending properties
+        const pending = await PropertyService.getPendingProperties();
+        displayPendingList(pending.slice(0, 5));
+
+        // Load toggle states
+        updateAutoApproveToggle();
+        updatePredictionToggle();
+
+        // Load recent activity
+        loadRecentActivity();
+      } catch (error) {
+        console.error('Failed to load dashboard:', error);
+      }
+    }
+
+    function displayPendingList(properties) {
+      const list = document.getElementById('pendingList');
+      
+      if (properties.length === 0) {
+        list.innerHTML = `
+          <div class="p-6 text-center">
+            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+              <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <p class="text-gray-500 text-sm">All caught up! No pending reviews.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = properties.map(p => `
+        <div class="flex items-center gap-3 p-4 hover:bg-gray-50 cursor-pointer" onclick="window.location.href='admin-properties.html'">
+          <img src="${p.images?.[0] || 'https://via.placeholder.com/48'}" alt="" class="w-12 h-12 rounded-xl object-cover flex-shrink-0">
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-gray-800 text-sm line-clamp-1">${p.title}</p>
+            <p class="text-xs text-gray-500">${p.location}</p>
+            <p class="text-xs text-gray-400 mt-0.5">by ${p.ownerName || 'Unknown'}</p>
+          </div>
+          <div class="flex flex-col items-end gap-1">
+            <span class="px-2 py-1 bg-yellow-100 text-yellow-700 text-xs rounded-full font-medium">Pending</span>
+            <span class="text-xs text-gray-400">${formatTimeAgo(p.createdAt)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadRecentActivity() {
+      const activities = [];
+      
+      // Activity icon SVGs
+      const icons = {
+        property: '<svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>',
+        booking: '<svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>',
+        user: '<svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>'
+      };
+      
+      // Get recent properties
+      const properties = Storage.get(STORAGE_KEYS.PROPERTIES) || [];
+      properties.slice(-3).forEach(p => {
+        activities.push({
+          type: 'property',
+          icon: icons.property,
+          text: `New property "${p.title}" submitted`,
+          time: p.createdAt,
+          status: p.listingStatus
+        });
+      });
+
+      // Get recent bookings
+      const bookings = Storage.get('bookings') || [];
+      bookings.slice(-3).forEach(b => {
+        activities.push({
+          type: 'booking',
+          icon: icons.booking,
+          text: `Booking #${b.id.slice(-6)} - ${b.status}`,
+          time: b.createdAt,
+          status: b.status
+        });
+      });
+
+      // Get recent users
+      const users = Storage.get('users') || [];
+      users.slice(-2).forEach(u => {
+        activities.push({
+          type: 'user',
+          icon: icons.user,
+          text: `${u.fullName} joined`,
+          time: u.createdAt
+        });
+      });
+
+      // Sort by time
+      activities.sort((a, b) => new Date(b.time) - new Date(a.time));
+
+      const list = document.getElementById('activityList');
+      if (activities.length === 0) {
+        list.innerHTML = '<div class="p-4 text-center text-gray-400 text-sm">No recent activity</div>';
+        return;
+      }
+
+      list.innerHTML = activities.slice(0, 8).map(a => `
+        <div class="flex items-center gap-3 p-3">
+          <div class="w-9 h-9 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">${a.icon}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm text-gray-700 line-clamp-1">${a.text}</p>
+            <p class="text-xs text-gray-400">${formatTimeAgo(a.time)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function formatTimeAgo(dateStr) {
+      if (!dateStr) return '';
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diff = Math.floor((now - date) / 1000);
+      
+      if (diff < 60) return 'Just now';
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+      return date.toLocaleDateString('id-ID');
+    }
+
+    // Auto-approve toggle
+    const autoApproveBtn = document.getElementById('autoApproveToggle');
+    
+    function updateAutoApproveToggle() {
+      const isEnabled = PropertyService.getAutoApproveStatus();
+      if (isEnabled) {
+        autoApproveBtn.classList.remove('bg-gray-200');
+        autoApproveBtn.classList.add('bg-green-500');
+        autoApproveBtn.querySelector('span').style.transform = 'translateX(20px)';
+      } else {
+        autoApproveBtn.classList.add('bg-gray-200');
+        autoApproveBtn.classList.remove('bg-green-500');
+        autoApproveBtn.querySelector('span').style.transform = 'translateX(0)';
+      }
+    }
+
+    autoApproveBtn.addEventListener('click', async () => {
+      const result = await PropertyService.toggleAutoApprove();
+      updateAutoApproveToggle();
+      showToast(result.message, 'success');
+    });
+
+    // Prediction toggle
+    const predictionBtn = document.getElementById('predictionToggle');
+    
+    async function updatePredictionToggle() {
+      const status = await AdminService.prediction.getStatus();
+      if (status.enabled) {
+        predictionBtn.classList.remove('bg-gray-200');
+        predictionBtn.classList.add('bg-blue-500');
+        predictionBtn.querySelector('span').style.transform = 'translateX(20px)';
+      } else {
+        predictionBtn.classList.add('bg-gray-200');
+        predictionBtn.classList.remove('bg-blue-500');
+        predictionBtn.querySelector('span').style.transform = 'translateX(0)';
+      }
+    }
+
+    predictionBtn.addEventListener('click', async () => {
+      const result = await AdminService.prediction.toggle();
+      updatePredictionToggle();
+      showToast(result.message, 'success');
+    });
+
+    // Refresh button
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      document.getElementById('refreshBtn').querySelector('svg').classList.add('animate-spin');
+      loadDashboard().then(() => {
+        setTimeout(() => {
+          document.getElementById('refreshBtn').querySelector('svg').classList.remove('animate-spin');
+          showToast('Dashboard refreshed', 'success');
+        }, 500);
+      });
+    });
+
+    // Logout button
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (confirm('Are you sure you want to logout?')) {
+        Storage.remove(STORAGE_KEYS.CURRENT_USER);
+        window.location.href = 'login.html';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Detail - Property Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/custom.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+              800: '#1e40af', 900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 min-h-screen pb-24">
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-4 py-3 flex items-center justify-between">
+    <button onclick="goBack()" class="w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-sm btn-press">
+      <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </button>
+    <div class="flex gap-2">
+      <button class="w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-sm btn-press">
+        <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+        </svg>
+      </button>
+      <button id="favoriteBtn" class="w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-sm btn-press">
+        <svg id="favoriteIcon" class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Image Carousel -->
+  <div id="imageCarousel" class="relative w-full h-72 bg-gray-200 overflow-hidden">
+    <div id="carouselImages" class="flex transition-transform duration-300 h-full"></div>
+    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 bg-black/50 rounded-full text-white text-sm">
+      <span id="imageCounter">1 / 1</span>
+    </div>
+    <div id="carouselDots" class="absolute bottom-12 left-1/2 -translate-x-1/2 flex gap-1"></div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="px-4 py-4">
+    <!-- Title & Location -->
+    <div class="mb-4">
+      <div class="flex items-start justify-between mb-2">
+        <h1 id="propertyTitle" class="text-xl font-bold text-gray-800 flex-1">Loading...</h1>
+        <span id="propertyType" class="px-3 py-1 bg-primary-100 text-primary-600 rounded-full text-xs font-medium ml-2"></span>
+      </div>
+      <p id="propertyLocation" class="text-gray-500 flex items-center gap-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span>Loading...</span>
+      </p>
+    </div>
+
+    <!-- Price -->
+    <div class="mb-6">
+      <p id="propertyPrice" class="text-2xl font-bold text-primary-500">Rp 0</p>
+      <p id="pricePerSqm" class="text-sm text-gray-400"></p>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-4 gap-2 mb-6">
+      <div class="bg-gray-50 rounded-xl p-3 text-center">
+        <svg class="w-5 h-5 mx-auto text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <p id="statBedrooms" class="font-bold text-gray-800">-</p>
+        <p class="text-xs text-gray-500">Kamar</p>
+      </div>
+      <div class="bg-gray-50 rounded-xl p-3 text-center">
+        <svg class="w-5 h-5 mx-auto text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/>
+        </svg>
+        <p id="statBathrooms" class="font-bold text-gray-800">-</p>
+        <p class="text-xs text-gray-500">K. Mandi</p>
+      </div>
+      <div class="bg-gray-50 rounded-xl p-3 text-center">
+        <svg class="w-5 h-5 mx-auto text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+        </svg>
+        <p id="statLandArea" class="font-bold text-gray-800">-</p>
+        <p class="text-xs text-gray-500">L. Tanah</p>
+      </div>
+      <div class="bg-gray-50 rounded-xl p-3 text-center">
+        <svg class="w-5 h-5 mx-auto text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        <p id="statBuildingArea" class="font-bold text-gray-800">-</p>
+        <p class="text-xs text-gray-500">L. Bangunan</p>
+      </div>
+    </div>
+
+    <!-- Rating Section -->
+    <div class="bg-white rounded-xl p-4 mb-4 shadow-sm">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1">
+            <svg class="w-6 h-6 text-yellow-400 fill-current" viewBox="0 0 24 24">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <span id="avgRating" class="text-xl font-bold text-gray-800">0</span>
+          </div>
+          <div>
+            <p id="totalRatings" class="text-sm text-gray-500">0 reviews</p>
+          </div>
+        </div>
+        <button id="addRatingBtn" class="px-4 py-2 bg-primary-50 text-primary-500 rounded-lg text-sm font-medium btn-press">
+          Add Rating
+        </button>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="bg-white rounded-xl p-4 mb-4 shadow-sm">
+      <h2 class="font-semibold text-gray-800 mb-2">Description</h2>
+      <p id="propertyDescription" class="text-gray-600 text-sm leading-relaxed line-clamp-3">Loading...</p>
+      <button id="readMoreBtn" class="text-primary-500 text-sm font-medium mt-2 hidden">Read more</button>
+    </div>
+
+    <!-- Facilities -->
+    <div class="bg-white rounded-xl p-4 mb-4 shadow-sm">
+      <h2 class="font-semibold text-gray-800 mb-3">Facilities</h2>
+      <div id="facilitiesGrid" class="grid grid-cols-3 gap-2"></div>
+    </div>
+
+    <!-- AI Price Analysis -->
+    <div class="bg-primary-600 rounded-xl p-4 mb-4 shadow-sm text-white">
+      <div class="flex items-center gap-2 mb-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+        </svg>
+        <h2 class="font-semibold">AI Price Analysis</h2>
+        <span class="ml-auto px-2 py-0.5 bg-white/20 rounded text-xs">Beta</span>
+      </div>
+      <div id="aiPriceSection">
+        <button id="analyzePrice" class="w-full py-3 bg-white/20 hover:bg-white/30 rounded-lg font-medium transition-colors btn-press flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          Analyze Price with AI
+        </button>
+      </div>
+      <div id="aiPriceResult" class="hidden">
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div class="bg-white/10 rounded-lg p-3">
+            <p class="text-white/70 text-xs mb-1">AI Predicted Price</p>
+            <p id="aiPredictedPrice" class="text-lg font-bold">-</p>
+          </div>
+          <div class="bg-white/10 rounded-lg p-3">
+            <p class="text-white/70 text-xs mb-1">Confidence</p>
+            <p id="aiConfidence" class="text-lg font-bold">-</p>
+          </div>
+        </div>
+        <div class="bg-white/10 rounded-lg p-3 mb-3">
+          <p class="text-white/70 text-xs mb-1">Price Range</p>
+          <p id="aiPriceRange" class="font-medium">-</p>
+        </div>
+        <div id="aiPriceComparison" class="text-sm"></div>
+      </div>
+      <div id="aiPriceLoading" class="hidden text-center py-4">
+        <div class="animate-spin w-8 h-8 border-3 border-white/30 border-t-white rounded-full mx-auto mb-2"></div>
+        <p class="text-white/80 text-sm">Analyzing with AI...</p>
+      </div>
+    </div>
+
+    <!-- Owner Info -->
+    <div class="bg-white rounded-xl p-4 mb-4 shadow-sm">
+      <h2 class="font-semibold text-gray-800 mb-3">Property Owner</h2>
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center">
+          <span id="ownerInitial" class="text-primary-600 font-semibold text-lg">?</span>
+        </div>
+        <div class="flex-1">
+          <p id="ownerName" class="font-medium text-gray-800">Loading...</p>
+          <p class="text-sm text-gray-500">Property Owner</p>
+        </div>
+        <div class="flex gap-2">
+          <a id="callBtn" href="tel:" class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white btn-press">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+            </svg>
+          </a>
+          <a id="waBtn" href="" target="_blank" class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center text-white btn-press">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Fixed Bottom Actions -->
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3 flex gap-3 safe-area-bottom">
+    <button id="contactBtn" class="flex-1 py-3 border-2 border-primary-500 text-primary-500 rounded-xl font-semibold btn-press">
+      Contact Owner
+    </button>
+    <button id="bookBtn" class="flex-1 py-3 bg-primary-500 text-white rounded-xl font-semibold btn-press">
+      Book Now
+    </button>
+  </div>
+
+  <!-- Rating Modal -->
+  <div id="ratingModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl p-6 mx-4 max-w-sm w-full slide-up">
+      <h3 class="text-lg font-bold text-gray-800 text-center mb-4">Rate this property</h3>
+      <div class="flex justify-center gap-2 mb-2">
+        <button class="star-btn text-3xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="1">★</button>
+        <button class="star-btn text-3xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="2">★</button>
+        <button class="star-btn text-3xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="3">★</button>
+        <button class="star-btn text-3xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="4">★</button>
+        <button class="star-btn text-3xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="5">★</button>
+      </div>
+      <p id="ratingLabel" class="text-center text-gray-500 text-sm mb-4">Tap to rate</p>
+      <textarea id="ratingComment" placeholder="Share your experience (optional)..." class="w-full px-4 py-3 border border-gray-300 rounded-xl resize-none h-24 focus:ring-2 focus:ring-primary-500 mb-2"></textarea>
+      <p class="text-right text-xs text-gray-400 mb-4"><span id="commentCount">0</span>/500</p>
+      <div class="flex gap-3">
+        <button id="cancelRating" class="flex-1 py-3 border border-gray-300 text-gray-600 rounded-xl font-medium btn-press">Cancel</button>
+        <button id="submitRating" class="flex-1 py-3 bg-primary-500 text-white rounded-xl font-medium btn-press disabled:bg-gray-300 disabled:cursor-not-allowed" disabled>Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../data/mock-data.js"></script>
+  <script src="../js/ai-service.js"></script>
+  <script src="../js/property-service.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    // Get property ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const propertyId = urlParams.get('id');
+    let property = null;
+    let currentImageIndex = 0;
+    let selectedRating = 0;
+
+    // Initialize
+    initMockData();
+    loadProperty();
+
+    function loadProperty() {
+      const properties = Storage.get(STORAGE_KEYS.PROPERTIES) || MOCK_PROPERTIES;
+      property = properties.find(p => p.id === propertyId);
+      
+      if (!property) {
+        showToast('Property not found', 'error');
+        setTimeout(() => goBack(), 1500);
+        return;
+      }
+      
+      // Log property view
+      const currentUser = Storage.get(STORAGE_KEYS.CURRENT_USER);
+      PropertyService.logPropertyView(propertyId, currentUser?.id);
+      
+      displayProperty();
+      checkFavoriteStatus();
+    }
+
+    function displayProperty() {
+      // Title & Type
+      document.getElementById('propertyTitle').textContent = property.title;
+      document.getElementById('propertyType').textContent = getPropertyTypeLabel(property.type);
+      document.getElementById('propertyLocation').querySelector('span').textContent = property.location;
+      
+      // Price
+      document.getElementById('propertyPrice').textContent = formatPrice(property.price);
+      if (property.landArea > 0) {
+        const pricePerSqm = Math.round(property.price / property.landArea);
+        document.getElementById('pricePerSqm').textContent = `${formatPrice(pricePerSqm)} / m²`;
+      }
+      
+      // Stats
+      document.getElementById('statBedrooms').textContent = property.bedrooms || '-';
+      document.getElementById('statBathrooms').textContent = property.bathrooms || '-';
+      document.getElementById('statLandArea').textContent = property.landArea ? `${property.landArea}m²` : '-';
+      document.getElementById('statBuildingArea').textContent = property.buildingArea ? `${property.buildingArea}m²` : '-';
+      
+      // Rating
+      document.getElementById('avgRating').textContent = property.averageRating.toFixed(1);
+      document.getElementById('totalRatings').textContent = `${property.totalRatings} reviews`;
+      
+      // Description
+      document.getElementById('propertyDescription').textContent = property.description;
+      if (property.description.length > 150) {
+        document.getElementById('readMoreBtn').classList.remove('hidden');
+      }
+      
+      // Facilities
+      displayFacilities();
+      
+      // Owner
+      document.getElementById('ownerName').textContent = property.ownerName;
+      document.getElementById('ownerInitial').textContent = property.ownerName.charAt(0);
+      document.getElementById('callBtn').href = `tel:${property.ownerPhone}`;
+      document.getElementById('waBtn').href = `https://wa.me/${property.ownerPhone.replace(/[^0-9]/g, '')}`;
+      
+      // Images
+      displayImages();
+    }
+
+    function displayImages() {
+      const container = document.getElementById('carouselImages');
+      const dotsContainer = document.getElementById('carouselDots');
+      
+      container.innerHTML = property.images.map((img, i) => `
+        <img src="${img}" alt="Property image ${i + 1}" class="w-full h-full object-cover flex-shrink-0">
+      `).join('');
+      
+      dotsContainer.innerHTML = property.images.map((_, i) => `
+        <button class="carousel-dot w-2 h-2 rounded-full ${i === 0 ? 'bg-white' : 'bg-white/50'}" data-index="${i}"></button>
+      `).join('');
+      
+      updateImageCounter();
+      
+      // Swipe handling
+      let startX = 0;
+      container.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; });
+      container.addEventListener('touchend', (e) => {
+        const diff = startX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 50) {
+          if (diff > 0 && currentImageIndex < property.images.length - 1) {
+            currentImageIndex++;
+          } else if (diff < 0 && currentImageIndex > 0) {
+            currentImageIndex--;
+          }
+          updateCarousel();
+        }
+      });
+      
+      // Dot click
+      dotsContainer.querySelectorAll('.carousel-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          currentImageIndex = parseInt(dot.dataset.index);
+          updateCarousel();
+        });
+      });
+    }
+
+    function updateCarousel() {
+      const container = document.getElementById('carouselImages');
+      container.style.transform = `translateX(-${currentImageIndex * 100}%)`;
+      updateImageCounter();
+      
+      document.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+        dot.classList.toggle('bg-white', i === currentImageIndex);
+        dot.classList.toggle('bg-white/50', i !== currentImageIndex);
+      });
+    }
+
+    function updateImageCounter() {
+      document.getElementById('imageCounter').textContent = `${currentImageIndex + 1} / ${property.images.length}`;
+    }
+
+    function displayFacilities() {
+      const facilityIcons = {
+        parking: '🚗', pool: '🏊', garden: '🌳', wifi: '📶', security: '🔒',
+        ac: '❄️', gym: '💪', cctv: '📹', smart_home: '🏠', playground: '🎠',
+        beach_access: '🏖️', yoga_deck: '🧘', spa: '💆', marina: '⛵', rooftop: '🌆'
+      };
+      const facilityLabels = {
+        parking: 'Parkir', pool: 'Kolam', garden: 'Taman', wifi: 'WiFi', security: 'Security',
+        ac: 'AC', gym: 'Gym', cctv: 'CCTV', smart_home: 'Smart Home', playground: 'Playground',
+        beach_access: 'Beach', yoga_deck: 'Yoga', spa: 'Spa', marina: 'Marina', rooftop: 'Rooftop'
+      };
+      
+      const grid = document.getElementById('facilitiesGrid');
+      grid.innerHTML = property.facilities.map(f => `
+        <div class="bg-gray-50 rounded-lg p-2 text-center">
+          <span class="text-lg">${facilityIcons[f] || '✓'}</span>
+          <p class="text-xs text-gray-600 mt-1">${facilityLabels[f] || f}</p>
+        </div>
+      `).join('');
+    }
+
+    function checkFavoriteStatus() {
+      const favorites = Storage.get(STORAGE_KEYS.FAVORITES) || [];
+      const isFavorite = favorites.includes(propertyId);
+      updateFavoriteIcon(isFavorite);
+    }
+
+    function updateFavoriteIcon(isFavorite) {
+      const icon = document.getElementById('favoriteIcon');
+      if (isFavorite) {
+        icon.classList.add('text-red-500', 'fill-current');
+        icon.classList.remove('text-gray-700');
+        icon.setAttribute('fill', 'currentColor');
+      } else {
+        icon.classList.remove('text-red-500', 'fill-current');
+        icon.classList.add('text-gray-700');
+        icon.setAttribute('fill', 'none');
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('favoriteBtn').addEventListener('click', () => {
+      let favorites = Storage.get(STORAGE_KEYS.FAVORITES) || [];
+      const index = favorites.indexOf(propertyId);
+      if (index > -1) {
+        favorites.splice(index, 1);
+        showToast('Removed from favorites', 'info');
+        updateFavoriteIcon(false);
+      } else {
+        favorites.push(propertyId);
+        showToast('Added to favorites', 'success');
+        updateFavoriteIcon(true);
+      }
+      Storage.set(STORAGE_KEYS.FAVORITES, favorites);
+    });
+
+    document.getElementById('readMoreBtn').addEventListener('click', function() {
+      const desc = document.getElementById('propertyDescription');
+      desc.classList.toggle('line-clamp-3');
+      this.textContent = desc.classList.contains('line-clamp-3') ? 'Read more' : 'Show less';
+    });
+
+    // Rating Modal
+    const ratingModal = document.getElementById('ratingModal');
+    const ratingComment = document.getElementById('ratingComment');
+    const submitRatingBtn = document.getElementById('submitRating');
+    const ratingLabels = { 1: 'Poor', 2: 'Fair', 3: 'Good', 4: 'Very Good', 5: 'Excellent' };
+
+    document.getElementById('addRatingBtn').addEventListener('click', () => {
+      ratingModal.classList.remove('hidden');
+    });
+
+    document.getElementById('cancelRating').addEventListener('click', () => {
+      ratingModal.classList.add('hidden');
+      resetRatingModal();
+    });
+
+    document.querySelectorAll('.star-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedRating = parseInt(btn.dataset.rating);
+        updateStars();
+        document.getElementById('ratingLabel').textContent = ratingLabels[selectedRating];
+        submitRatingBtn.disabled = false;
+      });
+    });
+
+    function updateStars() {
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        const rating = parseInt(btn.dataset.rating);
+        btn.classList.toggle('text-yellow-400', rating <= selectedRating);
+        btn.classList.toggle('text-gray-300', rating > selectedRating);
+      });
+    }
+
+    ratingComment.addEventListener('input', () => {
+      document.getElementById('commentCount').textContent = ratingComment.value.length;
+    });
+
+    submitRatingBtn.addEventListener('click', () => {
+      // Save rating
+      const ratings = Storage.get(STORAGE_KEYS.RATINGS) || [];
+      ratings.push({
+        id: generateId(),
+        propertyId: propertyId,
+        stars: selectedRating,
+        comment: ratingComment.value,
+        createdAt: new Date().toISOString()
+      });
+      Storage.set(STORAGE_KEYS.RATINGS, ratings);
+      
+      // Update property average
+      const propertyRatings = ratings.filter(r => r.propertyId === propertyId);
+      const avgRating = propertyRatings.reduce((sum, r) => sum + r.stars, 0) / propertyRatings.length;
+      
+      const properties = Storage.get(STORAGE_KEYS.PROPERTIES) || [];
+      const propIndex = properties.findIndex(p => p.id === propertyId);
+      if (propIndex > -1) {
+        properties[propIndex].averageRating = Math.round(avgRating * 10) / 10;
+        properties[propIndex].totalRatings = propertyRatings.length;
+        Storage.set(STORAGE_KEYS.PROPERTIES, properties);
+        property = properties[propIndex];
+      }
+      
+      ratingModal.classList.add('hidden');
+      resetRatingModal();
+      showToast('Rating submitted successfully!', 'success');
+      
+      document.getElementById('avgRating').textContent = property.averageRating.toFixed(1);
+      document.getElementById('totalRatings').textContent = `${property.totalRatings} reviews`;
+    });
+
+    function resetRatingModal() {
+      selectedRating = 0;
+      ratingComment.value = '';
+      document.getElementById('commentCount').textContent = '0';
+      document.getElementById('ratingLabel').textContent = 'Tap to rate';
+      submitRatingBtn.disabled = true;
+      updateStars();
+    }
+
+    document.getElementById('contactBtn').addEventListener('click', () => {
+      window.open(`https://wa.me/${property.ownerPhone.replace(/[^0-9]/g, '')}`, '_blank');
+    });
+
+    document.getElementById('bookBtn').addEventListener('click', () => {
+      window.location.href = `booking.html?id=${propertyId}`;
+    });
+
+    // AI Price Analysis
+    document.getElementById('analyzePrice').addEventListener('click', async () => {
+      const section = document.getElementById('aiPriceSection');
+      const result = document.getElementById('aiPriceResult');
+      const loading = document.getElementById('aiPriceLoading');
+      
+      section.classList.add('hidden');
+      loading.classList.remove('hidden');
+      
+      try {
+        const prediction = await AIService.predictPrice({
+          type: property.type,
+          bedrooms: property.bedrooms,
+          bathrooms: property.bathrooms,
+          landArea: property.landArea,
+          buildingArea: property.buildingArea,
+          location: property.location,
+          facilities: property.facilities
+        });
+        
+        loading.classList.add('hidden');
+        result.classList.remove('hidden');
+        
+        document.getElementById('aiPredictedPrice').textContent = formatPriceShort(prediction.predicted_price);
+        document.getElementById('aiConfidence').textContent = (prediction.confidence_score * 100).toFixed(0) + '%';
+        document.getElementById('aiPriceRange').textContent = 
+          `${formatPriceShort(prediction.price_range.min)} - ${formatPriceShort(prediction.price_range.max)}`;
+        
+        // Price comparison
+        const deviation = ((property.price - prediction.predicted_price) / prediction.predicted_price) * 100;
+        const comparisonEl = document.getElementById('aiPriceComparison');
+        
+        if (deviation > 15) {
+          comparisonEl.innerHTML = `<span class="text-yellow-200">⚠️ Harga listing ${deviation.toFixed(0)}% di atas prediksi AI</span>`;
+        } else if (deviation < -15) {
+          comparisonEl.innerHTML = `<span class="text-green-200">✓ Harga listing ${Math.abs(deviation).toFixed(0)}% di bawah prediksi - Sangat kompetitif!</span>`;
+        } else {
+          comparisonEl.innerHTML = `<span class="text-green-200">✓ Harga listing sesuai dengan prediksi pasar</span>`;
+        }
+      } catch (error) {
+        loading.classList.add('hidden');
+        section.classList.remove('hidden');
+        showToast('Failed to analyze price', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

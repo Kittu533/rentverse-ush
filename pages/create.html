@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Property - Property Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/custom.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+              800: '#1e40af', 900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 min-h-screen pb-24">
+  <!-- Header -->
+  <header class="bg-white px-4 py-4 sticky top-0 z-40 shadow-sm">
+    <div class="flex items-center gap-3 mb-4">
+      <button onclick="goBack()" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 btn-press">
+        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+      <div>
+        <h1 class="text-xl font-bold text-gray-800">Add New Property</h1>
+        <p id="stepIndicator" class="text-gray-500 text-sm">Step 1 of 4</p>
+      </div>
+    </div>
+    <!-- Progress Bar -->
+    <div class="flex gap-1">
+      <div id="progress1" class="h-1 flex-1 rounded bg-primary-500"></div>
+      <div id="progress2" class="h-1 flex-1 rounded bg-gray-200"></div>
+      <div id="progress3" class="h-1 flex-1 rounded bg-gray-200"></div>
+      <div id="progress4" class="h-1 flex-1 rounded bg-gray-200"></div>
+    </div>
+  </header>
+
+  <!-- Form Steps -->
+  <main class="px-4 py-4">
+    <!-- Step 1: Basic Info -->
+    <div id="step1" class="step-content">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Basic Information</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Property Title *</label>
+          <input type="text" id="title" placeholder="e.g., Modern Villa in Bali" maxlength="100"
+            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500">
+          <p class="text-right text-xs text-gray-400 mt-1"><span id="titleCount">0</span>/100</p>
+          <p id="titleError" class="text-red-500 text-sm hidden"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Description *</label>
+          <textarea id="description" placeholder="Describe your property..." rows="4" maxlength="500"
+            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 resize-none"></textarea>
+          <p class="text-right text-xs text-gray-400 mt-1"><span id="descCount">0</span>/500</p>
+          <p id="descError" class="text-red-500 text-sm hidden"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Price (IDR) *</label>
+          <input type="text" id="price" placeholder="e.g., 5,000,000,000"
+            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500">
+          <p id="priceError" class="text-red-500 text-sm hidden"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Location *</label>
+          <input type="text" id="location" placeholder="City, Province"
+            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500">
+          <p id="locationError" class="text-red-500 text-sm hidden"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Specifications -->
+    <div id="step2" class="step-content hidden">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Property Specifications</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Property Type *</label>
+          <select id="propertyType" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 bg-white">
+            <option value="">Select type</option>
+            <option value="house">Rumah</option>
+            <option value="villa">Villa</option>
+            <option value="apartment">Apartemen</option>
+            <option value="land">Tanah</option>
+            <option value="commercial">Komersial</option>
+          </select>
+          <p id="typeError" class="text-red-500 text-sm hidden"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Bedrooms</label>
+            <div class="flex items-center border border-gray-300 rounded-xl overflow-hidden">
+              <button type="button" class="stepper-btn px-4 py-3 bg-gray-100 text-gray-600" data-target="bedrooms" data-action="minus">−</button>
+              <input type="number" id="bedrooms" value="0" min="0" max="20" class="flex-1 text-center py-3 border-0 focus:ring-0">
+              <button type="button" class="stepper-btn px-4 py-3 bg-gray-100 text-gray-600" data-target="bedrooms" data-action="plus">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Bathrooms</label>
+            <div class="flex items-center border border-gray-300 rounded-xl overflow-hidden">
+              <button type="button" class="stepper-btn px-4 py-3 bg-gray-100 text-gray-600" data-target="bathrooms" data-action="minus">−</button>
+              <input type="number" id="bathrooms" value="0" min="0" max="20" class="flex-1 text-center py-3 border-0 focus:ring-0">
+              <button type="button" class="stepper-btn px-4 py-3 bg-gray-100 text-gray-600" data-target="bathrooms" data-action="plus">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Land Area (m²)</label>
+            <input type="number" id="landArea" placeholder="e.g., 500" min="0"
+              class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Building Area (m²)</label>
+            <input type="number" id="buildingArea" placeholder="e.g., 300" min="0"
+              class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Facilities -->
+    <div id="step3" class="step-content hidden">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Facilities</h2>
+      <p class="text-gray-500 text-sm mb-4">Select all facilities available</p>
+      <div id="facilitiesGrid" class="grid grid-cols-2 gap-3">
+        <label class="facility-checkbox flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" value="parking" class="w-5 h-5 rounded text-primary-500 focus:ring-primary-500">
+          <span class="text-2xl">🚗</span>
+          <span class="text-sm text-gray-700">Parkir</span>
+        </label>
+        <label class="facility-checkbox flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" value="pool" class="w-5 h-5 rounded text-primary-500 focus:ring-primary-500">
+          <span class="text-2xl">🏊</span>
+          <span class="text-sm text-gray-700">Kolam Renang</span>
+        </label>
+        <label class="facility-checkbox flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" value="garden" class="w-5 h-5 rounded text-primary-500 focus:ring-primary-500">
+          <span class="text-2xl">🌳</span>
+          <span class="text-sm text-gray-700">Taman</span>
+        </label>
+        <label class="facility-checkbox flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" value="wifi" class="w-5 h-5 rounded text-primary-500 focus:ring-primary-500">
+          <span class="text-2xl">📶</span>
+          <span class="text-sm text-gray-700">WiFi</span>
+        </label>
+        <label class="facility-checkbox flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" value="security" class="w-5 h-5 rounded text-primary-500 focus:ring-primary-500">
+          <span class="text-2xl">🔒</span>
+          <span class="text-sm text-gray-700">Security 24/7</span>
+        </label>
+        <label class="facility-checkbox flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" value="ac" class="w-5 h-5 rounded text-primary-500 focus:ring-primary-500">
+          <span class="text-2xl">❄️</span>
+          <span class="text-sm text-gray-700">AC</span>
+        </label>
+        <label class="facility-checkbox flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" value="gym" class="w-5 h-5 rounded text-primary-500 focus:ring-primary-500">
+          <span class="text-2xl">💪</span>
+          <span class="text-sm text-gray-700">Gym</span>
+        </label>
+        <label class="facility-checkbox flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" value="cctv" class="w-5 h-5 rounded text-primary-500 focus:ring-primary-500">
+          <span class="text-2xl">📹</span>
+          <span class="text-sm text-gray-700">CCTV</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Step 4: Images -->
+    <div id="step4" class="step-content hidden">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Property Images</h2>
+      <p class="text-gray-500 text-sm mb-4">Add up to 10 images (first image will be cover)</p>
+      
+      <!-- Upload Area -->
+      <div id="uploadArea" class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-primary-500 transition-colors mb-4">
+        <input type="file" id="imageInput" accept="image/*" multiple class="hidden">
+        <svg class="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        <p class="text-gray-600 font-medium">Tap to upload images</p>
+        <p class="text-gray-400 text-sm">JPG, PNG up to 5MB each</p>
+      </div>
+
+      <!-- Image Preview Grid -->
+      <div id="imagePreview" class="grid grid-cols-3 gap-2"></div>
+      <p id="imageError" class="text-red-500 text-sm mt-2 hidden"></p>
+    </div>
+  </main>
+
+  <!-- Fixed Bottom Actions -->
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3 flex gap-3 safe-area-bottom">
+    <button id="prevBtn" class="flex-1 py-3 border border-gray-300 text-gray-600 rounded-xl font-semibold btn-press hidden">
+      Previous
+    </button>
+    <button id="nextBtn" class="flex-1 py-3 bg-primary-500 text-white rounded-xl font-semibold btn-press">
+      Continue
+    </button>
+  </div>
+
+  <!-- AI Approval Modal -->
+  <div id="aiApprovalModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden overflow-y-auto">
+    <div class="bg-white rounded-2xl p-6 mx-4 my-8 max-w-md w-full slide-up">
+      <!-- Loading State -->
+      <div id="aiApprovalLoading" class="text-center py-8">
+        <div class="w-16 h-16 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-gray-800 mb-2">AI Analyzing Your Listing...</h3>
+        <p class="text-gray-500 text-sm">Checking price, location, and market conditions</p>
+        <div class="mt-4 flex justify-center gap-1">
+          <div class="w-2 h-2 bg-primary-500 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+          <div class="w-2 h-2 bg-primary-500 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+          <div class="w-2 h-2 bg-primary-500 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+        </div>
+      </div>
+      
+      <!-- Result State -->
+      <div id="aiApprovalResult" class="hidden">
+        <!-- Status Header -->
+        <div id="approvalStatusHeader" class="text-center mb-4"></div>
+        
+        <!-- Price Comparison -->
+        <div class="bg-gray-50 rounded-xl p-4 mb-4">
+          <div class="grid grid-cols-2 gap-4 mb-3">
+            <div>
+              <p class="text-gray-500 text-xs mb-1">Your Price</p>
+              <p id="yourPrice" class="font-bold text-gray-800">-</p>
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs mb-1">AI Predicted</p>
+              <p id="aiPredicted" class="font-bold text-primary-500">-</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div id="priceBar" class="h-full bg-green-500 rounded-full transition-all" style="width: 50%"></div>
+            </div>
+            <span id="priceDeviation" class="text-sm font-medium">0%</span>
+          </div>
+        </div>
+        
+        <!-- Market Analysis -->
+        <div class="mb-4">
+          <h4 class="font-medium text-gray-800 mb-2 flex items-center gap-2">
+            <svg class="w-4 h-4 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            Market Analysis
+          </h4>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-gray-50 rounded-lg p-2">
+              <p id="demandLevel" class="text-sm font-medium text-gray-800">-</p>
+              <p class="text-xs text-gray-500">Demand</p>
+            </div>
+            <div class="bg-gray-50 rounded-lg p-2">
+              <p id="competitionLevel" class="text-sm font-medium text-gray-800">-</p>
+              <p class="text-xs text-gray-500">Competition</p>
+            </div>
+            <div class="bg-gray-50 rounded-lg p-2">
+              <p id="timeToSell" class="text-sm font-medium text-gray-800">-</p>
+              <p class="text-xs text-gray-500">Est. Time</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Reasons -->
+        <div id="approvalReasons" class="mb-4"></div>
+        
+        <!-- Recommendations -->
+        <div id="approvalRecommendations" class="mb-4"></div>
+        
+        <!-- Actions -->
+        <div class="flex gap-3">
+          <button id="editListingBtn" class="flex-1 py-3 border border-gray-300 text-gray-600 rounded-xl font-medium btn-press">
+            Edit Listing
+          </button>
+          <button id="proceedListingBtn" class="flex-1 py-3 bg-primary-500 text-white rounded-xl font-medium btn-press">
+            Proceed Anyway
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl p-6 mx-4 max-w-sm w-full text-center slide-up">
+      <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800 mb-2">Property Listed!</h3>
+      <p class="text-gray-500 mb-6">Your property has been successfully listed.</p>
+      <div class="flex gap-3">
+        <button id="addAnotherBtn" class="flex-1 py-3 border border-gray-300 text-gray-600 rounded-xl font-medium btn-press">
+          Add Another
+        </button>
+        <button id="viewPropertyBtn" class="flex-1 py-3 bg-primary-500 text-white rounded-xl font-medium btn-press">
+          View Property
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../data/mock-data.js"></script>
+  <script src="../js/ai-service.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    let currentStep = 1;
+    let uploadedImages = [];
+    let newPropertyId = null;
+
+    initMockData();
+
+    // Character counters
+    document.getElementById('title').addEventListener('input', (e) => {
+      document.getElementById('titleCount').textContent = e.target.value.length;
+    });
+    document.getElementById('description').addEventListener('input', (e) => {
+      document.getElementById('descCount').textContent = e.target.value.length;
+    });
+
+    // Price formatting
+    document.getElementById('price').addEventListener('input', (e) => {
+      let value = e.target.value.replace(/\D/g, '');
+      e.target.value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    });
+
+    // Stepper buttons
+    document.querySelectorAll('.stepper-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.target);
+        let value = parseInt(target.value) || 0;
+        if (btn.dataset.action === 'plus' && value < 20) value++;
+        if (btn.dataset.action === 'minus' && value > 0) value--;
+        target.value = value;
+      });
+    });
+
+    // Image upload
+    const uploadArea = document.getElementById('uploadArea');
+    const imageInput = document.getElementById('imageInput');
+    
+    uploadArea.addEventListener('click', () => imageInput.click());
+    
+    imageInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      if (uploadedImages.length + files.length > 10) {
+        showToast('Maximum 10 images allowed', 'error');
+        return;
+      }
+      
+      files.forEach(file => {
+        if (file.size > 5 * 1024 * 1024) {
+          showToast(`${file.name} is too large (max 5MB)`, 'error');
+          return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          uploadedImages.push(e.target.result);
+          renderImagePreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    function renderImagePreviews() {
+      const preview = document.getElementById('imagePreview');
+      preview.innerHTML = uploadedImages.map((img, i) => `
+        <div class="relative aspect-square">
+          <img src="${img}" class="w-full h-full object-cover rounded-lg">
+          ${i === 0 ? '<span class="absolute top-1 left-1 px-2 py-0.5 bg-primary-500 text-white text-xs rounded">Cover</span>' : ''}
+          <button type="button" class="remove-image absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center" data-index="${i}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      `).join('');
+      
+      document.querySelectorAll('.remove-image').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uploadedImages.splice(parseInt(btn.dataset.index), 1);
+          renderImagePreviews();
+        });
+      });
+    }
+
+    // Navigation
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    prevBtn.addEventListener('click', () => {
+      if (currentStep > 1) {
+        currentStep--;
+        updateStep();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (validateStep()) {
+        if (currentStep < 4) {
+          currentStep++;
+          updateStep();
+        } else {
+          submitProperty();
+        }
+      }
+    });
+
+    function updateStep() {
+      // Hide all steps
+      document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`step${currentStep}`).classList.remove('hidden');
+      
+      // Update progress
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`progress${i}`).classList.toggle('bg-primary-500', i <= currentStep);
+        document.getElementById(`progress${i}`).classList.toggle('bg-gray-200', i > currentStep);
+      }
+      
+      // Update indicator
+      document.getElementById('stepIndicator').textContent = `Step ${currentStep} of 4`;
+      
+      // Update buttons
+      prevBtn.classList.toggle('hidden', currentStep === 1);
+      nextBtn.textContent = currentStep === 4 ? 'Submit' : 'Continue';
+    }
+
+    function validateStep() {
+      if (currentStep === 1) {
+        let valid = true;
+        const title = document.getElementById('title').value.trim();
+        const desc = document.getElementById('description').value.trim();
+        const price = document.getElementById('price').value.replace(/,/g, '');
+        const location = document.getElementById('location').value.trim();
+        
+        if (!title) { showError('titleError', 'Title is required'); valid = false; }
+        else { hideError('titleError'); }
+        
+        if (!desc || desc.length < 50) { showError('descError', 'Description must be at least 50 characters'); valid = false; }
+        else { hideError('descError'); }
+        
+        if (!price || parseInt(price) <= 0) { showError('priceError', 'Valid price is required'); valid = false; }
+        else { hideError('priceError'); }
+        
+        if (!location) { showError('locationError', 'Location is required'); valid = false; }
+        else { hideError('locationError'); }
+        
+        return valid;
+      }
+      if (currentStep === 2) {
+        const type = document.getElementById('propertyType').value;
+        if (!type) { showError('typeError', 'Property type is required'); return false; }
+        hideError('typeError');
+        return true;
+      }
+      if (currentStep === 4) {
+        if (uploadedImages.length === 0) {
+          showError('imageError', 'At least one image is required');
+          return false;
+        }
+        hideError('imageError');
+        return true;
+      }
+      return true;
+    }
+
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideError(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function submitProperty() {
+      // Show AI Approval Modal first
+      const aiModal = document.getElementById('aiApprovalModal');
+      const loadingEl = document.getElementById('aiApprovalLoading');
+      const resultEl = document.getElementById('aiApprovalResult');
+      
+      aiModal.classList.remove('hidden');
+      loadingEl.classList.remove('hidden');
+      resultEl.classList.add('hidden');
+      
+      const facilities = Array.from(document.querySelectorAll('#facilitiesGrid input:checked')).map(cb => cb.value);
+      const propertyData = {
+        type: document.getElementById('propertyType').value,
+        bedrooms: parseInt(document.getElementById('bedrooms').value) || 0,
+        bathrooms: parseInt(document.getElementById('bathrooms').value) || 0,
+        landArea: parseInt(document.getElementById('landArea').value) || 0,
+        buildingArea: parseInt(document.getElementById('buildingArea').value) || 0,
+        location: document.getElementById('location').value.trim(),
+        facilities: facilities,
+        asking_price: parseInt(document.getElementById('price').value.replace(/,/g, '')),
+        price: parseInt(document.getElementById('price').value.replace(/,/g, ''))
+      };
+      
+      // Call AI Service
+      AIService.classifyApproval(propertyData).then(result => {
+        loadingEl.classList.add('hidden');
+        resultEl.classList.remove('hidden');
+        
+        // Update status header
+        const statusHeader = document.getElementById('approvalStatusHeader');
+        if (result.approval_status === 'approved') {
+          statusHeader.innerHTML = `
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+              <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-green-600">Listing Approved!</h3>
+            <p class="text-gray-500 text-sm">Your listing meets market standards</p>
+          `;
+        } else if (result.approval_status === 'rejected') {
+          statusHeader.innerHTML = `
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+              <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-red-600">Needs Adjustment</h3>
+            <p class="text-gray-500 text-sm">Please review the recommendations below</p>
+          `;
+        } else {
+          statusHeader.innerHTML = `
+            <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3">
+              <svg class="w-8 h-8 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-yellow-600">Needs Review</h3>
+            <p class="text-gray-500 text-sm">Consider the suggestions below</p>
+          `;
+        }
+        
+        // Update prices
+        document.getElementById('yourPrice').textContent = formatPriceShort(result.asking_price);
+        document.getElementById('aiPredicted').textContent = formatPriceShort(result.predicted_price);
+        
+        // Update price bar
+        const deviation = result.price_deviation;
+        const priceBar = document.getElementById('priceBar');
+        const deviationEl = document.getElementById('priceDeviation');
+        
+        if (deviation > 0) {
+          priceBar.style.width = Math.min(100, 50 + deviation) + '%';
+          priceBar.className = deviation > 15 ? 'h-full bg-red-500 rounded-full transition-all' : 'h-full bg-yellow-500 rounded-full transition-all';
+          deviationEl.textContent = '+' + deviation.toFixed(0) + '%';
+          deviationEl.className = deviation > 15 ? 'text-sm font-medium text-red-500' : 'text-sm font-medium text-yellow-500';
+        } else {
+          priceBar.style.width = Math.max(0, 50 + deviation) + '%';
+          priceBar.className = 'h-full bg-green-500 rounded-full transition-all';
+          deviationEl.textContent = deviation.toFixed(0) + '%';
+          deviationEl.className = 'text-sm font-medium text-green-500';
+        }
+        
+        // Update market analysis
+        document.getElementById('demandLevel').textContent = result.market_analysis.demand_level === 'high' ? '🔥 High' : result.market_analysis.demand_level === 'medium' ? '📊 Medium' : '📉 Low';
+        document.getElementById('competitionLevel').textContent = result.market_analysis.competition_level === 'high' ? '⚡ High' : '📈 Moderate';
+        document.getElementById('timeToSell').textContent = result.market_analysis.estimated_time_to_sell;
+        
+        // Update reasons
+        const reasonsEl = document.getElementById('approvalReasons');
+        if (result.approval_reasons.length > 0) {
+          reasonsEl.innerHTML = `
+            <h4 class="font-medium text-gray-800 mb-2">Analysis Results</h4>
+            <ul class="space-y-1">
+              ${result.approval_reasons.map(r => `<li class="text-sm text-gray-600 flex items-start gap-2"><span class="text-green-500">✓</span>${r}</li>`).join('')}
+            </ul>
+          `;
+        }
+        
+        // Update recommendations
+        const recsEl = document.getElementById('approvalRecommendations');
+        if (result.recommendations.length > 0) {
+          recsEl.innerHTML = `
+            <h4 class="font-medium text-gray-800 mb-2">Recommendations</h4>
+            <ul class="space-y-1">
+              ${result.recommendations.map(r => `<li class="text-sm text-yellow-600 flex items-start gap-2"><span>💡</span>${r}</li>`).join('')}
+            </ul>
+          `;
+        } else {
+          recsEl.innerHTML = '';
+        }
+        
+        // Store property data for later
+        window.pendingProperty = propertyData;
+      });
+    }
+    
+    function actuallySubmitProperty() {
+      const currentUser = Storage.get(STORAGE_KEYS.CURRENT_USER);
+      const facilities = Array.from(document.querySelectorAll('#facilitiesGrid input:checked')).map(cb => cb.value);
+      
+      const newProperty = {
+        id: generateId(),
+        title: document.getElementById('title').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        price: parseInt(document.getElementById('price').value.replace(/,/g, '')),
+        location: document.getElementById('location').value.trim(),
+        type: document.getElementById('propertyType').value,
+        bedrooms: parseInt(document.getElementById('bedrooms').value) || 0,
+        bathrooms: parseInt(document.getElementById('bathrooms').value) || 0,
+        landArea: parseInt(document.getElementById('landArea').value) || 0,
+        buildingArea: parseInt(document.getElementById('buildingArea').value) || 0,
+        facilities: facilities,
+        images: uploadedImages.length > 0 ? uploadedImages : ['https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800'],
+        ownerId: currentUser?.id || 'guest',
+        ownerName: currentUser?.fullName || 'Guest User',
+        ownerPhone: currentUser?.phone || '+62 000-0000-0000',
+        averageRating: 0,
+        totalRatings: 0,
+        createdAt: new Date().toISOString()
+      };
+      
+      const properties = Storage.get(STORAGE_KEYS.PROPERTIES) || [];
+      properties.unshift(newProperty);
+      Storage.set(STORAGE_KEYS.PROPERTIES, properties);
+      
+      newPropertyId = newProperty.id;
+      document.getElementById('aiApprovalModal').classList.add('hidden');
+      document.getElementById('successModal').classList.remove('hidden');
+    }
+    
+    // AI Modal buttons
+    document.getElementById('editListingBtn').addEventListener('click', () => {
+      document.getElementById('aiApprovalModal').classList.add('hidden');
+      currentStep = 1;
+      updateStep();
+    });
+    
+    document.getElementById('proceedListingBtn').addEventListener('click', () => {
+      actuallySubmitProperty();
+    });
+
+    document.getElementById('addAnotherBtn').addEventListener('click', () => {
+      location.reload();
+    });
+
+    document.getElementById('viewPropertyBtn').addEventListener('click', () => {
+      window.location.href = `detail.html?id=${newPropertyId}`;
+    });
+  </script>
+</body>
+</html>
